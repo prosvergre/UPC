@@ -43,12 +43,13 @@ jobs:
         env:
           CGO_ENABLED: 0
       - name: Bundle sing-box
-        shell: bash
+        shell: pwsh
         run: |
-          curl -sSL -o sb.zip "https://github.com/SagerNet/sing-box/releases/download/v${SINGBOX_VERSION}/sing-box-${SINGBOX_VERSION}-windows-amd64.zip"
-          unzip -q sb.zip -d sb
-          cp sb/sing-box-${SINGBOX_VERSION}-windows-amd64/* dist/
-          ls -la dist
+          $v = $env:SINGBOX_VERSION
+          Invoke-WebRequest -Uri "https://github.com/SagerNet/sing-box/releases/download/v$v/sing-box-$v-windows-amd64.zip" -OutFile sb.zip
+          Expand-Archive -Path sb.zip -DestinationPath sb
+          Copy-Item "sb/sing-box-$v-windows-amd64/*" dist/
+          Get-ChildItem dist
       - uses: actions/upload-artifact@v4
         with:
           name: proxycheck-windows-amd64
