@@ -145,6 +145,7 @@ func (u *ui) prompt(title, label, initial string) (string, bool) {
 	var dlg *walk.Dialog
 	var le *walk.LineEdit
 	ok := false
+	val := ""
 	if err := (Dialog{
 		AssignTo: &dlg, Title: title, MinSize: Size{Width: 360, Height: 130}, Layout: VBox{},
 		Children: []Widget{
@@ -152,7 +153,7 @@ func (u *ui) prompt(title, label, initial string) (string, bool) {
 			LineEdit{AssignTo: &le, Text: initial},
 			Composite{Layout: HBox{MarginsZero: true}, Children: []Widget{
 				HSpacer{},
-				PushButton{Text: "OK", OnClicked: func() { ok = true; dlg.Close(0) }},
+				PushButton{Text: "OK", OnClicked: func() { val = strings.TrimSpace(le.Text()); ok = true; dlg.Close(0) }},
 				PushButton{Text: "Отмена", OnClicked: func() { dlg.Close(0) }},
 			}},
 		},
@@ -162,7 +163,7 @@ func (u *ui) prompt(title, label, initial string) (string, bool) {
 	}
 	_ = le.SetFocus()
 	dlg.Run()
-	return strings.TrimSpace(le.Text()), ok
+	return val, ok
 }
 
 func (u *ui) addGroup() {
